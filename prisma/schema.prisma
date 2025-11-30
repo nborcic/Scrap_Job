@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Search {
+  id            String   @id @default(cuid())
+  label         String
+  site          String   // finn, linkedin, indeed, custom
+  searchUrl     String   @db.Text
+  tags          String[] @default([])
+  priority      Int      @default(3) // 1-5 scale
+  lastCheckedAt DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  notes         String?  @db.Text
+  isActive      Boolean  @default(true)
+
+  @@index([site])
+  @@index([lastCheckedAt])
+  @@index([isActive])
+}
+
+model RSSFeed {
+  id            String   @id @default(cuid())
+  label         String
+  url           String   @db.Text
+  site          String   // nav, custom, etc.
+  tags          String[] @default([])
+  lastFetchedAt DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  isActive      Boolean  @default(true)
+  fetchInterval Int      @default(3600) // seconds
+
+  @@index([site])
+  @@index([isActive])
+}
+
